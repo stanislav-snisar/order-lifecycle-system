@@ -1,0 +1,238 @@
+{
+  "$schema": "https://json-schema.org/draft-07/schema#",
+  "description": "Enforcement-Regeln für Claude Code Hooks",
+  "version": "2.0",
+
+  "userPromptSubmit": {
+    "inject_rules_on_prompt": true,
+    "worklog_stale_hours": 2,
+    "always_include_core_workflow": true,
+    "always_include_validation_rules": true,
+    "always_reference_adr": true,
+
+    "setup_mode_keywords": [
+      "/setup",
+      "neue app",
+      "new app",
+      "initial setup",
+      "bootstrap",
+      "erstelle neue",
+      "create new",
+      "von grund auf",
+      "from scratch"
+    ],
+
+    "setup_mode_injection": {
+      "reference_agent_setup": true,
+      "reference_architecture": true,
+      "reference_package_readmes": true,
+      "skip_roadmap_warnings": true,
+      "emphasize_validation_gate": true
+    },
+
+    "setup_wizard": {
+      "enabled": true,
+      "questions_in_adr": true,
+      "complexity_user_decision": true,
+      "complexity_threshold": 8,
+      "simple_setup_phases": 1,
+      "complex_setup_phases": 5,
+      "early_roadmap_creation": true
+    },
+
+    "feature_mode_injection": {
+      "reference_agent_feature": true,
+      "reference_project_rules": true,
+      "reference_core_workflow": true,
+      "check_roadmap_status": true,
+      "check_worklog_staleness": true,
+      "require_active_phase": true
+    }
+  },
+
+  "planning_mode": {
+    "enabled": true,
+    "skill_trigger": "/plan",
+    "plans_directory": ".claude/plans",
+    "state_directory": ".claude/state",
+    "state_file": "planning-state.json",
+    "legacy_state_file": "planning-active.txt",
+    "template_file": "TEMPLATE.md",
+
+    "stages": {
+      "order": ["PLANNING_QUESTIONS", "PLANNING_DESIGN", "PLAN_REVIEW", "PLAN_APPROVED"],
+      "PLANNING_QUESTIONS": {
+        "description": "Fragen an User stellen",
+        "allowed_actions": ["Read", "Glob", "Grep"],
+        "blocked_actions": ["Edit", "Write"],
+        "min_questions_before_next": 3
+      },
+      "PLANNING_DESIGN": {
+        "description": "Plan erstellen",
+        "allowed_actions": ["Read", "Glob", "Grep", "Write", "Edit"],
+        "allowed_write_paths": [".claude/plans/", ".claude/state/"]
+      },
+      "PLAN_REVIEW": {
+        "description": "User-Review des Plans",
+        "allowed_actions": ["Read", "Glob", "Grep", "Edit"],
+        "allowed_write_paths": [".claude/plans/", ".claude/state/"]
+      },
+      "PLAN_APPROVED": {
+        "description": "Plan approved - Session muss enden",
+        "hard_stop": true,
+        "block_all_actions": true
+      }
+    },
+
+    "question_enforcement": {
+      "enabled": true,
+      "min_questions_required": 3,
+      "mandatory_topics": ["scope", "data", "ui", "dependencies", "validation"],
+      "check_in_plan_template": true
+    },
+
+    "session_separation": {
+      "hard_stop_after_approval": true,
+      "block_all_after_approval": true,
+      "require_new_session_for_implementation": true
+    },
+
+    "template_injection": {
+      "inject_directly": true,
+      "show_in_questions_stage": false,
+      "show_in_design_stage": true
+    },
+
+    "block_code_edits": true,
+    "block_roadmap_creation": true,
+    "allowed_write_paths": [
+      ".claude/plans/",
+      ".claude/state/"
+    ],
+    "required_reads": [
+      "CLAUDE.md",
+      "ADR-Template.md"
+    ]
+  },
+
+  "preToolUse": {
+    "enabled": true,
+    "block_code_edit_without_active_task": true,
+    "require_worklog_update_within_hours": 2,
+    "check_adr_requirement": true,
+    "check_adr_on_feature_close": true,
+    "adr_update_grace_minutes": 30,
+    "adr_file": "ADR-Template.md",
+    "enforce_user_approval_before_close": true,
+    "block_roadmap_worklog_creation_without_approval": true,
+
+    "chrome_mcp_validation": {
+      "enabled": true,
+      "suggest_before_user_test": true,
+      "screenshot_on_error": true,
+      "screenshot_path": ".claude/validation/"
+    },
+
+    "worklog_archiving": {
+      "enabled": true,
+      "max_entries": 10,
+      "archive_file": "WORKLOG-ARCHIVED.md",
+      "trigger_on_feature_close": true
+    },
+
+    "worklog_update_grace_minutes": 30,
+    "require_worklog_before_close": true,
+
+    "setup_mode": {
+      "skip_active_task_check": true,
+      "skip_worklog_check": true,
+      "check_adr": true,
+      "block_secrets": true,
+      "require_user_approval_before_close": true,
+      "block_roadmap_worklog_creation_without_approval": true
+    },
+
+    "feature_mode": {
+      "strict_active_task_check": true,
+      "strict_worklog_check": true,
+      "strict_adr_check": true,
+      "require_user_approval_before_close": true,
+      "block_roadmap_worklog_creation_without_approval": true
+    },
+
+    "keywords_requiring_adr": [
+      "database migration",
+      "package swap",
+      "package austausch",
+      "architecture change",
+      "architektur änderung",
+      "technology change",
+      "technologie wechsel",
+      "framework swap",
+      "von react zu",
+      "von express zu",
+      "von postgresql zu",
+      "von json-db zu"
+    ],
+
+    "source_code_extensions": [
+      ".ts",
+      ".tsx",
+      ".js",
+      ".jsx",
+      ".mjs",
+      ".cjs",
+      ".py",
+      ".go",
+      ".java",
+      ".rs",
+      ".c",
+      ".cpp",
+      ".h",
+      ".hpp"
+    ],
+
+    "excluded_files": [
+      "ROADMAP.md",
+      "WORKLOG.md",
+      "WORKLOG-ARCHIVED.md",
+      "ADR-Template.md",
+      "PROJECT-RULES.md",
+      "AGENT.md",
+      "AGENT-SETUP.md",
+      "AGENT-FEATURE.md",
+      "WORKFLOW-MODES.md",
+      "README.md",
+      "package.json",
+      "tsconfig.json",
+      "vite.config.ts",
+      "next.config.mjs"
+    ]
+  },
+
+  "postToolUse": {
+    "track_code_edits": true,
+    "remind_after_edits": 5,
+    "remind_roadmap_update": true,
+    "remind_worklog_update": true
+  },
+
+  "custom_messages": {
+    "no_active_task": "🚫 Code-Änderung blockiert!\n\nGrund: Keine aktive Phase/Task in ROADMAP.md\n\nAktion erforderlich:\n1. Öffne ROADMAP.md\n2. Erstelle neue Phase mit Status 'in-progress' ODER\n3. Setze existierenden Task auf 'in-progress'\n\nSiehe: .claude/rules/CORE-WORKFLOW.md",
+
+    "adr_required": "🚫 Architektur-Änderung blockiert!\n\nErkanntes Keyword: '{keyword}'\n\nAktion erforderlich:\n1. Öffne ADR-Template.md\n2. Erstelle neuen ADR-Eintrag\n3. Dokumentiere Kontext, Entscheidung, Konsequenzen\n\nSiehe: .claude/rules/CORE-WORKFLOW.md (ADR-Pflicht)",
+
+    "worklog_stale": "⚠️ WORKLOG.md ist veraltet!\n\nLetztes Update: vor {hours}h\nThreshold: {threshold}h\n\nEmpfehlung: Aktualisiere WORKLOG.md mit aktuellen Änderungen",
+
+    "user_approval_required": "🚫 Feature/Setup-Abschluss blockiert - User-Approval fehlt!\n\nDu darfst NICHT eigenständig entscheiden dass etwas 'fertig' ist!\n\nPflicht-Workflow:\n1. Technische Validierungen (build, tests, etc.)\n2. User um Feedback bitten\n3. Auf User-Antwort warten\n4. NUR bei Zufriedenheit → abschließen\n\nSiehe: AGENT-SETUP.md (Zeile 581-584), AGENT-FEATURE.md (Zeile 120-123)",
+
+    "roadmap_worklog_creation_blocked": "🚫 ROADMAP/WORKLOG-Erstellung blockiert - User-Approval fehlt!\n\nDu darfst ROADMAP.md/WORKLOG.md NUR erstellen NACHDEM User bestätigt hat dass die Implementierung zufriedenstellend ist!\n\nPflicht-Workflow:\n1. Technische Validierungen durchführen\n2. User um Feedback bitten\n3. Auf User-Antwort warten\n4. NUR bei Zufriedenheit → ROADMAP/WORKLOG erstellen\n\nSiehe: AGENT-SETUP.md (Zeile 577-626)",
+
+    "planning_mode_code_blocked": "🚫 Code-Edit in PLANNING-SESSION blockiert!\n\nDu befindest dich in einer Planning-Session.\nIn dieser Session darfst du NUR Pläne erstellen, KEINEN Code schreiben!\n\nErlaubt:\n- Dateien lesen (Read, Glob, Grep)\n- Plan-Datei schreiben (.claude/plans/*.md)\n\nBlockiert:\n- Source-Code-Dateien (*.ts, *.tsx, *.js, etc.)\n- ROADMAP.md, WORKLOG.md\n- Alle anderen Nicht-Plan-Dateien\n\nNächste Schritte:\n1. Plan fertigstellen\n2. User-Approval einholen\n3. Plan in .claude/plans/ speichern\n4. NEUE SESSION starten für Implementation\n\nSiehe: .claude/commands/plan.md"
+  },
+
+  "debug": {
+    "log_hook_calls": false,
+    "verbose_output": false
+  }
+}
