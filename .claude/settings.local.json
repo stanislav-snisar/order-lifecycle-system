@@ -1,0 +1,30 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(pnpm install:*)",
+      "Bash(pnpm --filter @app/openapi validate:*)",
+      "Bash(pnpm --filter @app/openapi build:*)",
+      "Bash(pnpm --filter @app/database build:*)",
+      "Bash(pnpm --filter @app/api build:*)",
+      "Bash(pnpm -r build:*)",
+      "Bash(where:*)",
+      "Bash(pnpm --filter @app/frontend build:*)",
+      "Bash(pnpm --filter @app/database exec tsc:*)",
+      "Bash(pnpm --filter @app/database add:*)",
+      "Bash(pnpm --filter @app/database db:seed:*)",
+      "Bash(docker compose:*)",
+      "Bash(pnpm --filter @app/database exec prisma migrate deploy:*)",
+      "Bash(npx prisma db push:*)",
+      "Bash(npx prisma generate)",
+      "Bash(tasklist:*)",
+      "Bash(netstat:*)",
+      "Bash(findstr:*)",
+      "Bash(pnpm --filter @app/database test:init:*)",
+      "Bash(taskkill:*)",
+      "Bash(pnpm -r typecheck:*)",
+      "Bash(curl:*)",
+      "Bash(python -m json.tool:*)",
+      "Bash(python3:*)"
+    ]
+  }
+}

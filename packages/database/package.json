@@ -3,16 +3,37 @@
   "version": "0.0.1",
   "private": true,
   "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
   "scripts": {
-    "dev": "echo '⚠️  Database: No dev mode'",
-    "build": "echo '⚠️  Database: AI will create src/ and add build script'",
-    "test": "echo '⚠️  Database: AI will add tests'",
-    "test:init": "echo '⚠️  Database: AI must implement test:init script (e.g.: tsc && node dist/test-init.js)'"
+    "dev": "echo '⚠️  Database: No dev mode — use db:studio for GUI'",
+    "build": "prisma generate && tsc",
+    "typecheck": "tsc --noEmit",
+    "test": "echo '⚠️  Database: Tests run via test:init'",
+    "test:init": "tsc && node dist/test-init.js",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:push": "prisma db push",
+    "db:studio": "prisma studio",
+    "db:reset": "prisma migrate reset",
+    "db:seed": "npx tsx prisma/seed.ts"
+  },
+  "prisma": {
+    "seed": "npx tsx prisma/seed.ts"
   },
   "dependencies": {
-    "lowdb": "^7.0.1"
+    "@prisma/client": "^6.4.1"
   },
   "devDependencies": {
-    "@types/node": "^20.0.0"
+    "@types/node": "^20.0.0",
+    "prisma": "^6.4.1",
+    "tsx": "^4.19.0",
+    "typescript": "^5.5.0"
   }
 }

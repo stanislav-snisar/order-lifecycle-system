@@ -5,7 +5,7 @@
   "workspaces": ["packages/*"],
   "scripts": {
     "setup": "pnpm install && cp .env.example .env.local && echo '✅ Setup complete! Edit .env.local and run: pnpm dev'",
-    "dev": "pnpm -r --parallel dev",
+    "dev": "pnpm --filter @app/api --filter @app/frontend --parallel dev",
     "build": "pnpm -r build",
     "test": "pnpm -r test",
     "typecheck": "pnpm -r typecheck",

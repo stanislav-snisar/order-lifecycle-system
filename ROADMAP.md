@@ -1,71 +1,86 @@
-# Projekt Roadmap
-
-Die Roadmap beschreibt die Entwicklung in **Features**.
-Jedes Feature umfasst abgeschlossene Arbeitspakete (Funktionen, Integrationen, Infrastruktur).
-Ein Feature ist abgeschlossen, wenn **alle Punkte** erledigt und getestet sind.
-
----
+# Projekt Roadmap — Order Lifecycle System (EDA)
 
 ## Pflegehinweise für KI-Agents
-
 - Feature-Status: `open` | `in-progress` | `closed`.
 - Features **nicht löschen**, nur den Status ändern.
-- Einzelne Tasks in einem Feature:  
-  - ✅ markieren = erledigt (mit Datum, z. B. [2025-10-07]).  
-  - ❌ markieren = verworfen (mit Datum).  
-- Änderungen **immer chronologisch** dokumentieren.  
-- Verweise auf ADRs ergänzen, falls eine Entscheidung betroffen ist.  
-- Roadmap **nicht mit Business-Logik füllen** → nur Struktur + Fortschritt.  
+- Einzelne Tasks: `✅` = erledigt (mit Datum), `❌` = verworfen, `[ ]` = offen, `in-progress` = aktuell
 
 ---
 
-## Struktur eines Features
-
-### Feature X – [Titel] – *Status*
-- [ ] Task 1
-- [ ] Task 2
-- [ ] Task 3
-
-*(bei Erledigung/Verwerfung entsprechend mit ✅ oder ❌ markieren)*
+### Setup Phase 1 – Wizard & Architektur – closed
+- ✅ [2026-02-10] Setup Wizard abgeschlossen (6 Fragen beantwortet)
+- ✅ [2026-02-10] Architektur-Entscheidungen getroffen (PostgreSQL, Redis, 5 Services, Multi-Phase)
+- ✅ [2026-02-10] ADR-0001 erstellt in ADR-Template.md
 
 ---
 
-## Beispiel (kann nach Projektstart entfernt werden)
-
-### Feature 0 – Bootstrap – closed
-- ✅ [2025-10-07] Initiales Monorepo eingerichtet
-- ✅ [2025-10-07] CI-Basis erstellt
-
----
-
-### Feature 1 – Hook-basiertes Regelwerk-Enforcement – closed
-- ✅ [2025-10-08] .claude/rules/ Struktur erstellt (CORE-WORKFLOW, VALIDATION-RULES, CODE-CONVENTIONS)
-- ✅ [2025-10-08] PROJECT-RULES.md als Index erstellt
-- ✅ [2025-10-08] UserPromptSubmit Hook implementiert (Auto-Inject Regelwerk)
-- ✅ [2025-10-08] PreToolUse Hook implementiert (Auto-Validate vor Edit/Write)
-- ✅ [2025-10-08] enforcement-rules.json Konfiguration erstellt
-- ✅ [2025-10-08] PROMPT-ADDON.md um Hook-Dokumentation erweitert
-
-**ADR-Verweis**: Keine Architektur-Entscheidung (neue Feature-Implementierung)
+### Setup Phase 2 – API Design & Infrastruktur – closed
+- ✅ [2026-02-18] Docker Compose erstellen (PostgreSQL + Redis)
+- ✅ [2026-02-18] Database Package auf PostgreSQL + Prisma umstellen
+- ✅ [2026-02-18] Prisma Schema definieren (orders, order_items, payments, shipments, inventory_items, events)
+- ✅ [2026-02-18] OpenAPI-Spezifikation: Command Endpoints (POST /orders, POST /orders/:id/cancel, POST /orders/:id/pay)
+- ✅ [2026-02-18] OpenAPI-Spezifikation: Query Endpoints (GET /orders, GET /orders/:id, GET /orders/:id/events, GET /inventory)
+- ✅ [2026-02-18] OpenAPI-Spezifikation: Schemas (Order, OrderItem, Payment, Shipment, InventoryItem, Event)
+- ✅ [2026-02-18] Event Bus Modul definieren (Redis Pub/Sub Channels + Message Format)
 
 ---
 
-### Feature 2 – Setup vs. Feature Modus-System – closed
-- ✅ [2025-10-08] AGENT.md aufgeteilt in Router (AGENT.md), AGENT-SETUP.md, AGENT-FEATURE.md
-- ✅ [2025-10-08] /setup Command erstellt (.claude/commands/setup.md)
-- ✅ [2025-10-08] UserPromptSubmit Hook erweitert mit Modus-Erkennung
-- ✅ [2025-10-08] WORKFLOW-MODES.md erstellt (Dokumentation Setup vs. Feature)
-- ✅ [2025-10-08] PROJECT-RULES.md aktualisiert (Verweis auf Modus-System)
-- ✅ [2025-10-08] enforcement-rules.json erweitert (Setup-Modus Konfiguration)
-- ✅ [2025-10-08] ROADMAP.md aktualisiert
+### Setup Phase 3 – Backend Services – closed
+- ✅ [2026-02-18] Event Bus Implementation (Redis Pub/Sub mit ioredis)
+- ✅ [2026-02-18] Order Service (State Machine + Event Emission + Event Handling)
+- ✅ [2026-02-18] Payment Service (PaymentRequested → PaymentAuthorized/PaymentFailed → PaymentCaptured)
+- ✅ [2026-02-18] Inventory Service (StockReserved/StockReservationFailed/StockReleased)
+- ✅ [2026-02-18] Shipping Service (ShipmentCreated → OrderPacked → OrderShipped → OrderDelivered)
+- ✅ [2026-02-18] Notification Service (Event Subscriber, Log-basierte Benachrichtigungen)
+- ✅ [2026-02-18] API Command Handlers (CreateOrder, CancelOrder)
+- ✅ [2026-02-18] API Query Handlers (GetOrder, ListOrders, GetOrderEvents)
+- ✅ [2026-02-18] Error Handling (Retry, Idempotency, Compensating Actions)
 
-**ADR-Verweis**: Keine Architektur-Entscheidung (Workflow-Verbesserung)
+---
+
+### Setup Phase 4 – Frontend – closed
+- ✅ [2026-02-19] Project Setup (package.json, Config, Dependencies)
+- ✅ [2026-02-19] API Service Layer & Types (Axios, OpenAPI Types, Formatters)
+- ✅ [2026-02-19] TanStack Query Hooks (Orders, Inventory, Events)
+- ✅ [2026-02-19] Layout & Navigation (MainLayout, Sidebar, Header)
+- ✅ [2026-02-19] Common Components (StatusBadge, Spinner)
+- ✅ [2026-02-19] Dashboard Page (Order-Statistiken, aktuelle Orders)
+- ✅ [2026-02-19] Order List Page (Filterable, Sortable)
+- ✅ [2026-02-19] Order Detail Page (Status-Timeline, Events, Items)
+- ✅ [2026-02-19] Order Creation Form (Items auswählen, Submit)
+- ✅ [2026-02-19] Event Log & Inventory Pages
+- ✅ [2026-02-19] Build & Validation (tsc + vite build erfolgreich)
+
+---
+
+### Setup Phase 5 – Validation & Testing – in-progress
+- ✅ [2026-02-19] Docker Compose Start (PostgreSQL + Redis healthy)
+- ✅ [2026-02-19] Prisma Migration ausführen (Schema in sync, test:init ✅)
+- ✅ [2026-02-19] pnpm -r build (alle Packages)
+- ✅ [2026-02-19] pnpm -r typecheck
+- ✅ [2026-02-19] Server Start Test (API auf Port 3001, Health: ok)
+- ✅ [2026-02-19] Frontend Start Test (Vite auf Port 3000, HTTP 200)
+- ✅ [2026-02-19] Functional Test: UC1 — Successful Order Flow (CREATED→DELIVERED, 15 Events)
+- ✅ [2026-02-19] Functional Test: UC2 — Payment Failure (PaymentFailed → PAYMENT_FAILED)
+- ✅ [2026-02-19] Functional Test: UC3 — Inventory Shortage (StockReservationFailed → CANCELLED)
+- ✅ [2026-02-19] Functional Test: UC4 — User Cancellation (OrderCancelled + PaymentRefunded + StockReleased)
+- [ ] User Approval
 
 ---
 
 ## Backlog
 
-### Feature 2 – [Nächstes Feature] – open
-- [ ] Task 1 (wird bei Feature-Start definiert)
-- [ ] Task 2
-- [ ] Task 3  
+### Feature 1 – WebSocket Real-Time Updates – open
+- [ ] Tasks werden bei Feature-Start definiert
+
+### Feature 2 – Event Replay & CQRS Read Models – open
+- [ ] Tasks werden bei Feature-Start definiert
+
+### Feature 3 – Admin Portal (routes-portal) – open
+- [ ] Tasks werden bei Feature-Start definiert
+
+### Feature 4 – SLA Metrics & Monitoring – open
+- [ ] Tasks werden bei Feature-Start definiert
+
+### Feature 5 – Dead-Letter Queue & Advanced Error Handling – open
+- [ ] Tasks werden bei Feature-Start definiert

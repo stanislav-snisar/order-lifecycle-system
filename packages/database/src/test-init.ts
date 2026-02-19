@@ -1,66 +1,109 @@
 #!/usr/bin/env node
 /**
- * MANDATORY Database Initialization Test
+ * Database Initialization Test (PostgreSQL + Prisma)
  *
- * This test verifies that:
- * 1. Database can be initialized (data/ folder created automatically)
- * 2. Basic CRUD operations work
- * 3. Data persists to disk
+ * Verifies:
+ * 1. Database connection works
+ * 2. Basic CRUD operations on orders
+ * 3. Event persistence
  *
- * This catches the common "data/ folder missing" bug early!
- *
+ * Prerequisites: PostgreSQL running (docker compose up -d)
  * Run with: pnpm test:init
  */
 
-import { Database } from './index.js';
-import { unlink } from 'fs/promises';
+import { Database, OrderStatus } from './index.js';
 
 async function testInit() {
-  console.log('🧪 Testing database initialization...\n');
+  console.log('🧪 Testing database initialization (PostgreSQL + Prisma)...\n');
 
-  const testDbPath = './data/test-db.json';
-  const db = new Database(testDbPath);
+  const db = new Database();
 
   try {
-    // Test 1: Init
-    console.log('1️⃣ Testing init()...');
+    // Test 1: Connect
+    console.log('1️⃣  Testing connection...');
     await db.init();
-    console.log('✅ Database initialized successfully\n');
+    console.log('✅ Database connected successfully\n');
 
-    // Test 2: Create (example - adapt to your schema)
-    console.log('2️⃣ Testing create operation...');
-    // Note: This is a generic test. KI must adapt to actual schema!
-    // Example: await db.createTask({ title: 'Test Task' });
-    console.log('⚠️  CREATE test skipped - KI must implement based on schema\n');
+    // Test 2: Create inventory item
+    console.log('2️⃣  Testing create (InventoryItem)...');
+    const item = await db.inventory.create({
+      data: {
+        productId: 'test-product-001',
+        productName: 'Test Widget',
+        stock: 100,
+        reservedStock: 0,
+      },
+    });
+    console.log(`✅ Created inventory item: ${item.id}\n`);
 
-    // Test 3: Read (example - adapt to your schema)
-    console.log('3️⃣ Testing read operation...');
-    // Example: const tasks = await db.getTasks();
-    console.log('⚠️  READ test skipped - KI must implement based on schema\n');
+    // Test 3: Create order with items
+    console.log('3️⃣  Testing create (Order + OrderItems)...');
+    const order = await db.orders.create({
+      data: {
+        customerName: 'Test Customer',
+        customerEmail: 'test@example.com',
+        totalAmount: 2999,
+        status: OrderStatus.CREATED,
+        items: {
+          create: [
+            {
+              productId: 'test-product-001',
+              productName: 'Test Widget',
+              quantity: 1,
+              unitPrice: 2999,
+              totalPrice: 2999,
+            },
+          ],
+        },
+      },
+      include: { items: true },
+    });
+    console.log(`✅ Created order: ${order.id} with ${order.items.length} item(s)\n`);
 
-    // Test 4: Delete (example - adapt to your schema)
-    console.log('4️⃣ Testing delete operation...');
-    // Example: await db.deleteTask(task.id);
-    console.log('⚠️  DELETE test skipped - KI must implement based on schema\n');
+    // Test 4: Read
+    console.log('4️⃣  Testing read (Order)...');
+    const found = await db.orders.findUnique({
+      where: { id: order.id },
+      include: { items: true },
+    });
+    if (!found) throw new Error('Order not found');
+    console.log(`✅ Read order: ${found.id}, status: ${found.status}\n`);
+
+    // Test 5: Create event
+    console.log('5️⃣  Testing create (Event)...');
+    const event = await db.events.create({
+      data: {
+        aggregateType: 'order',
+        aggregateId: order.id,
+        eventType: 'OrderCreated',
+        payload: {
+          orderId: order.id,
+          customerName: order.customerName,
+          totalAmount: order.totalAmount,
+        },
+      },
+    });
+    console.log(`✅ Created event: ${event.eventType} (${event.id})\n`);
+
+    // Test 6: Delete (cleanup)
+    console.log('6️⃣  Testing delete (cleanup)...');
+    await db.events.delete({ where: { id: event.id } });
+    await db.orders.delete({ where: { id: order.id } });
+    await db.inventory.delete({ where: { id: item.id } });
+    console.log('✅ Cleanup successful\n');
 
     console.log('✅ All database operations work!');
-    console.log('\n⚠️  NOTE: KI must implement actual CRUD tests based on openapi.yaml schema!');
 
-    // Cleanup
-    try {
-      await unlink(testDbPath);
-    } catch {
-      // Ignore cleanup errors
-    }
-
+    await db.disconnect();
     process.exit(0);
   } catch (error) {
     console.error('❌ Database test FAILED:', error);
     console.error('\n💡 Common fixes:');
-    console.error('   - Check that mkdir(dirname(dbPath), { recursive: true }) is in init()');
-    console.error('   - Verify lowdb is installed: pnpm add lowdb');
-    console.error('   - Check that Database class is exported correctly');
+    console.error('   - Ensure PostgreSQL is running: docker compose up -d');
+    console.error('   - Check DATABASE_URL in .env');
+    console.error('   - Run migrations: pnpm --filter @app/database db:push');
 
+    await db.disconnect();
     process.exit(1);
   }
 }
